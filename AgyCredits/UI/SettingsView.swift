@@ -11,7 +11,7 @@ struct SettingsView: View {
     @State private var settingsApplyTask: Task<Void, Never>?
 
     @AppStorage(AppSettings.cliPathKey) private var cliPath = ""
-    @AppStorage(AppSettings.menuBarBucketIDKey) private var menuBarBucketID = AppSettings.lowestBucketID
+    @AppStorage(AppSettings.menuBarGroupKey) private var menuBarGroup = AppSettings.lowestGroupID
     @AppStorage(AppSettings.lowQuotaThresholdKey) private var lowQuotaThreshold = AppSettings.defaultLowQuotaThreshold
     @AppStorage(AppSettings.slowRefreshIntervalKey)
     private var slowRefreshSeconds = AppSettings.defaultSlowRefreshInterval
@@ -58,12 +58,16 @@ struct SettingsView: View {
             }
 
             Section("Quota") {
-                Picker("Menu bar shows", selection: $menuBarBucketID) {
-                    Text("Lowest remaining").tag(AppSettings.lowestBucketID)
-                    ForEach(bucketOptions, id: \.id) { option in
-                        Text(option.label).tag(option.id)
+                Picker("Menu bar shows", selection: $menuBarGroup) {
+                    Text("Lowest across groups").tag(AppSettings.lowestGroupID)
+                    ForEach(groupOptions, id: \.self) { groupName in
+                        Text(groupName).tag(groupName)
                     }
                 }
+
+                Text("Displays 5-hour / weekly remaining limits (for example 82% / 35%).")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
 
                 Stepper(
                     "Low-quota threshold: \(PercentFormatter.string(fromPercent: lowQuotaThreshold))",
@@ -140,7 +144,7 @@ struct SettingsView: View {
         .onChange(of: cliPath) { _, _ in
             store.syncDisplaySettings()
         }
-        .onChange(of: menuBarBucketID) { _, _ in
+        .onChange(of: menuBarGroup) { _, _ in
             store.syncDisplaySettings()
         }
         .onChange(of: lowQuotaThreshold) { _, _ in
@@ -151,20 +155,13 @@ struct SettingsView: View {
         .onChange(of: unchangedRefreshLimit) { _, _ in scheduleRefreshSettingsApply() }
     }
 
-    private var bucketOptions: [(id: String, label: String)] {
-        if let snapshot = store.snapshot, !snapshot.allEntries.isEmpty {
-            return snapshot.allEntries.map { entry in
-                (
-                    id: entry.bucket.id,
-                    label: "\(entry.group.name) · \(entry.bucket.shortWindowLabel)"
-                )
-            }
+    private var groupOptions: [String] {
+        if let snapshot = store.snapshot, !snapshot.groups.isEmpty {
+            return snapshot.groups.map(\.name)
         }
         return [
-            (id: "gemini-weekly", label: "Gemini Models · Weekly"),
-            (id: "gemini-5h", label: "Gemini Models · 5-Hour"),
-            (id: "3p-weekly", label: "Claude and GPT models · Weekly"),
-            (id: "3p-5h", label: "Claude and GPT models · 5-Hour"),
+            "Gemini Models",
+            "Claude and GPT models",
         ]
     }
 

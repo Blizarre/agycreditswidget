@@ -17,7 +17,7 @@ struct PopoverView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(store.menuBarText)
-                        .font(.system(size: 34, weight: .semibold, design: .rounded))
+                        .font(.system(size: 28, weight: .semibold, design: .rounded))
                         .monospacedDigit()
 
                     if store.isLoading {

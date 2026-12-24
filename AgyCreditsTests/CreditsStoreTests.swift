@@ -55,23 +55,36 @@ private func makeTestDefaults() -> UserDefaults {
     return defaults
 }
 
-private func makeSnapshot(fraction: Double) -> QuotaSnapshot {
-    QuotaSnapshot(
+private func makeSnapshot(fraction: Double, fiveHourFraction: Double? = nil) -> QuotaSnapshot {
+    var buckets = [
+        QuotaBucket(
+            id: "gemini-weekly",
+            name: "Weekly Limit Remaining",
+            window: "weekly",
+            remainingFraction: fraction,
+            resetTime: nil,
+            description: nil
+        )
+    ]
+    if let fiveHourFraction {
+        buckets.append(
+            QuotaBucket(
+                id: "gemini-5h",
+                name: "Five Hour Limit Remaining",
+                window: "5h",
+                remainingFraction: fiveHourFraction,
+                resetTime: nil,
+                description: nil
+            )
+        )
+    }
+    return QuotaSnapshot(
         description: nil,
         groups: [
             QuotaGroup(
                 name: "Gemini Models",
                 description: nil,
-                buckets: [
-                    QuotaBucket(
-                        id: "gemini-weekly",
-                        name: "Weekly Limit Remaining",
-                        window: "weekly",
-                        remainingFraction: fraction,
-                        resetTime: nil,
-                        description: nil
-                    )
-                ]
+                buckets: buckets
             )
         ]
     )
@@ -80,20 +93,20 @@ private func makeSnapshot(fraction: Double) -> QuotaSnapshot {
 @MainActor
 final class CreditsStoreTests: XCTestCase {
     func testRefreshPopulatesSnapshotAndMenuBarText() async {
-        let client = MockClient(result: .success(makeSnapshot(fraction: 0.37)))
+        let client = MockClient(result: .success(makeSnapshot(fraction: 0.35, fiveHourFraction: 0.82)))
         let store = CreditsStore(
             client: client,
             userDefaults: makeTestDefaults(),
             notificationService: MockNotifier()
         )
 
-        XCTAssertEqual(store.menuBarText, "--%")
+        XCTAssertEqual(store.menuBarText, "--% / --%")
 
         await store.refresh()
 
         XCTAssertEqual(client.callCount, 1)
-        XCTAssertEqual(store.primaryRemainingPercent, 37)
-        XCTAssertEqual(store.menuBarText, "37%")
+        XCTAssertEqual(store.primaryRemainingPercent, 35)
+        XCTAssertEqual(store.menuBarText, "82% / 35%")
         XCTAssertNil(store.error)
     }
 

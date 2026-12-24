@@ -15,6 +15,14 @@ struct QuotaBucket: Equatable, Sendable, Identifiable {
         return Int((clamped * 100).rounded(.toNearestOrAwayFromZero))
     }
 
+    var isFiveHourWindow: Bool {
+        window?.lowercased() == "5h"
+    }
+
+    var isWeeklyWindow: Bool {
+        window?.lowercased() == "weekly"
+    }
+
     /// Concise window label for compact displays.
     var shortWindowLabel: String {
         switch window?.lowercased() {
@@ -52,25 +60,57 @@ struct QuotaSnapshot: Equatable, Sendable {
         }
     }
 
-    /// The bucket with the lowest remaining fraction.
+    /// The bucket with the lowest remaining fraction across all groups.
     var lowestBucket: QuotaBucket? {
         allBuckets.min { $0.remainingFraction < $1.remainingFraction }
     }
 
-    /// Returns the requested bucket entry, or falls back to the lowest remaining bucket.
-    func selectedEntry(for bucketID: String?) -> (group: QuotaGroup, bucket: QuotaBucket)? {
-        let entries = allEntries
-        if let bucketID,
-           !bucketID.isEmpty,
-           bucketID != AppSettings.lowestBucketID,
-           let match = entries.first(where: { $0.bucket.id == bucketID }) {
-            return match
+    /// Returns the buckets scoped to a specific group name, or all buckets when
+    /// `groupName` is nil/empty/`lowest` or not found.
+    func scopedGroups(for groupName: String?) -> [QuotaGroup] {
+        if let groupName,
+           !groupName.isEmpty,
+           groupName != AppSettings.lowestGroupID,
+           let match = groups.first(where: { $0.name == groupName }) {
+            return [match]
+        }
+        return groups
+    }
+
+    /// Returns the lowest 5-hour bucket and lowest weekly bucket within the
+    /// selected group scope.
+    func windowPair(forGroup groupName: String?) -> (fiveHour: QuotaBucket?, weekly: QuotaBucket?) {
+        let buckets = scopedGroups(for: groupName).flatMap(\.buckets)
+        let fiveHour = buckets
+            .filter(\.isFiveHourWindow)
+            .min { $0.remainingFraction < $1.remainingFraction }
+        let weekly = buckets
+            .filter(\.isWeeklyWindow)
+            .min { $0.remainingFraction < $1.remainingFraction }
+        return (fiveHour, weekly)
+    }
+
+    /// Returns the lowest remaining `(group, bucket)` pair within the selected group scope.
+    func lowestEntry(forGroup groupName: String?) -> (group: QuotaGroup, bucket: QuotaBucket)? {
+        let entries = scopedGroups(for: groupName).flatMap { group in
+            group.buckets.map { (group: group, bucket: $0) }
         }
         return entries.min { $0.bucket.remainingFraction < $1.bucket.remainingFraction }
     }
 
-    /// Remaining percentage (0...100) for the selected bucket, or the lowest bucket if unset.
-    func primaryRemainingPercent(for bucketID: String?) -> Int? {
-        selectedEntry(for: bucketID)?.bucket.remainingPercent
+    /// Formats the menu bar text as `5h% / weekly%` (for example `82% / 35%`).
+    func menuBarText(forGroup groupName: String?) -> String? {
+        let pair = windowPair(forGroup: groupName)
+        switch (pair.fiveHour, pair.weekly) {
+        case (let fiveHour?, let weekly?):
+            return "\(PercentFormatter.string(fromPercent: fiveHour.remainingPercent)) / \(PercentFormatter.string(fromPercent: weekly.remainingPercent))"
+        case (let fiveHour?, nil):
+            return PercentFormatter.string(fromPercent: fiveHour.remainingPercent)
+        case (nil, let weekly?):
+            return PercentFormatter.string(fromPercent: weekly.remainingPercent)
+        case (nil, nil):
+            guard let lowest = lowestEntry(forGroup: groupName)?.bucket else { return nil }
+            return PercentFormatter.string(fromPercent: lowest.remainingPercent)
+        }
     }
 }

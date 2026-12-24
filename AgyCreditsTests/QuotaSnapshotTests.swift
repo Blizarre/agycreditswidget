@@ -13,7 +13,7 @@ final class QuotaSnapshotTests: XCTestCase {
                             id: "gemini-weekly",
                             name: "Weekly Limit Remaining",
                             window: "weekly",
-                            remainingFraction: 0.37,
+                            remainingFraction: 0.35,
                             resetTime: nil,
                             description: nil
                         ),
@@ -21,7 +21,7 @@ final class QuotaSnapshotTests: XCTestCase {
                             id: "gemini-5h",
                             name: "Five Hour Limit Remaining",
                             window: "5h",
-                            remainingFraction: 0.91,
+                            remainingFraction: 0.82,
                             resetTime: nil,
                             description: nil
                         ),
@@ -39,31 +39,44 @@ final class QuotaSnapshotTests: XCTestCase {
                             resetTime: nil,
                             description: nil
                         ),
+                        QuotaBucket(
+                            id: "3p-5h",
+                            name: "Five Hour Limit Remaining",
+                            window: "5h",
+                            remainingFraction: 1.0,
+                            resetTime: nil,
+                            description: nil
+                        ),
                     ]
                 ),
             ]
         )
     }
 
+    func testMenuBarTextShowsFiveHourAndWeeklyAcrossAllGroups() {
+        let snapshot = sampleSnapshot()
+
+        XCTAssertEqual(snapshot.menuBarText(forGroup: AppSettings.lowestGroupID), "82% / 35%")
+    }
+
+    func testMenuBarTextForSpecificGroupShowsThatGroupsWindows() {
+        let snapshot = sampleSnapshot()
+
+        XCTAssertEqual(snapshot.menuBarText(forGroup: "Gemini Models"), "82% / 35%")
+        XCTAssertEqual(snapshot.menuBarText(forGroup: "Claude and GPT models"), "100% / 50%")
+    }
+
+    func testUnknownGroupFallsBackToAllGroups() {
+        let snapshot = sampleSnapshot()
+
+        XCTAssertEqual(snapshot.menuBarText(forGroup: "Unknown Group"), "82% / 35%")
+    }
+
     func testLowestBucketReturnsMinimumRemainingFraction() {
         let snapshot = sampleSnapshot()
 
         XCTAssertEqual(snapshot.lowestBucket?.id, "gemini-weekly")
-        XCTAssertEqual(snapshot.primaryRemainingPercent(for: AppSettings.lowestBucketID), 37)
-    }
-
-    func testSelectedBucketReturnsMatchingEntry() {
-        let snapshot = sampleSnapshot()
-
-        let entry = snapshot.selectedEntry(for: "3p-weekly")
-        XCTAssertEqual(entry?.group.name, "Claude and GPT models")
-        XCTAssertEqual(entry?.bucket.remainingPercent, 50)
-    }
-
-    func testUnknownBucketIDFallsBackToLowest() {
-        let snapshot = sampleSnapshot()
-
-        XCTAssertEqual(snapshot.selectedEntry(for: "nonexistent")?.bucket.id, "gemini-weekly")
+        XCTAssertEqual(snapshot.lowestEntry(forGroup: "Claude and GPT models")?.bucket.id, "3p-weekly")
     }
 
     func testShortWindowLabels() {

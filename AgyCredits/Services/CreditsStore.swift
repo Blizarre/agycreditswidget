@@ -29,7 +29,7 @@ final class CreditsStore {
     private(set) var isLoading = false
     private(set) var lowQuotaThreshold: Int
     private(set) var cliPath: String
-    private(set) var menuBarBucketID: String
+    private(set) var menuBarGroup: String
 
     init(
         client: QuotaFetching = AgyCLIClient(),
@@ -46,14 +46,14 @@ final class CreditsStore {
         self.unchangedRefreshLimit = AppSettings.unchangedRefreshLimit(from: userDefaults)
         self.lowQuotaThreshold = AppSettings.lowQuotaThreshold(from: userDefaults)
         self.cliPath = AppSettings.cliPath(from: userDefaults)
-        self.menuBarBucketID = AppSettings.menuBarBucketID(from: userDefaults)
+        self.menuBarGroup = AppSettings.menuBarGroup(from: userDefaults)
         self.lowQuotaTracker = LowQuotaTracker(
             wasBelowThreshold: userDefaults.bool(forKey: AppSettings.lowQuotaWasBelowKey)
         )
     }
 
     var primaryEntry: (group: QuotaGroup, bucket: QuotaBucket)? {
-        snapshot?.selectedEntry(for: menuBarBucketID)
+        snapshot?.lowestEntry(forGroup: menuBarGroup)
     }
 
     var primaryRemainingPercent: Int? {
@@ -61,13 +61,16 @@ final class CreditsStore {
     }
 
     var primaryLabel: String? {
-        guard let entry = primaryEntry else { return nil }
-        return "\(entry.group.name) · \(entry.bucket.shortWindowLabel)"
+        guard let snapshot else { return nil }
+        let scoped = snapshot.scopedGroups(for: menuBarGroup)
+        if scoped.count == 1, let group = scoped.first {
+            return "\(group.name) · 5-Hour / Weekly"
+        }
+        return "5-Hour / Weekly"
     }
 
     var menuBarText: String {
-        guard let percent = primaryRemainingPercent else { return "--%" }
-        return PercentFormatter.string(fromPercent: percent)
+        snapshot?.menuBarText(forGroup: menuBarGroup) ?? "--% / --%"
     }
 
     var resolvedCLIPath: String? {
@@ -104,9 +107,9 @@ final class CreditsStore {
             lowQuotaThreshold = threshold
         }
 
-        let bucketID = AppSettings.menuBarBucketID(from: userDefaults)
-        if bucketID != menuBarBucketID {
-            menuBarBucketID = bucketID
+        let group = AppSettings.menuBarGroup(from: userDefaults)
+        if group != menuBarGroup {
+            menuBarGroup = group
         }
 
         let path = AppSettings.cliPath(from: userDefaults)
@@ -196,8 +199,11 @@ final class CreditsStore {
             error = nil
             resetFailureState()
             updateRefreshTier(previousSnapshot: previousSnapshot, newSnapshot: newSnapshot)
-            if let percent = primaryRemainingPercent {
-                evaluateLowQuota(remainingPercent: percent, label: primaryLabel)
+            if let entry = primaryEntry {
+                evaluateLowQuota(
+                    remainingPercent: entry.bucket.remainingPercent,
+                    label: "\(entry.group.name) · \(entry.bucket.shortWindowLabel)"
+                )
             }
         } catch is CancellationError {
             return

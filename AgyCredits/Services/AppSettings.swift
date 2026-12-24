@@ -8,9 +8,9 @@ enum AppSettings {
     static let fastRefreshIntervalKey = "fastRefreshInterval"
     static let unchangedRefreshLimitKey = "unchangedRefreshLimit"
     static let cliPathKey = "agyCLIPath"
-    static let menuBarBucketIDKey = "menuBarBucketID"
+    static let menuBarGroupKey = "menuBarGroup"
 
-    static let lowestBucketID = "lowest"
+    static let lowestGroupID = "lowest"
 
     static let defaultLowQuotaThreshold = 20
     static let defaultSlowRefreshInterval: TimeInterval = 300
@@ -33,10 +33,10 @@ enum AppSettings {
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    static func menuBarBucketID(from defaults: UserDefaults = .standard) -> String {
-        let value = (defaults.string(forKey: menuBarBucketIDKey) ?? "")
+    static func menuBarGroup(from defaults: UserDefaults = .standard) -> String {
+        let value = (defaults.string(forKey: menuBarGroupKey) ?? "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        return value.isEmpty ? lowestBucketID : value
+        return value.isEmpty ? lowestGroupID : value
     }
 
     /// The interval used while quota is steady.

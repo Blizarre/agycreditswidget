@@ -8,8 +8,9 @@ Adapted from [openroutercredits](https://github.com/Blizarre/openroutercredits).
 
 ## Features
 
-- Menu bar displays `sparkles` and the remaining quota percentage (lowest
-  remaining by default, or any specific model group / window)
+- Menu bar displays `sparkles` and both the 5-hour and weekly remaining quota
+  percentages (for example `82% / 35%`, showing the lowest across groups by
+  default or a specific model group)
 - Popover with large percentage, per-group breakdown (Gemini Models, Claude and
   GPT models) with weekly and 5-hour progress bars and reset countdowns,
   last-updated time, stale/error state, refresh, Antigravity link, Settings,
