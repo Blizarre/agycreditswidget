@@ -7,8 +7,8 @@ DERIVED_DATA="$ROOT/.build"
 cd "$ROOT"
 
 xcodebuild \
-  -project OpenRouterCredits.xcodeproj \
-  -scheme OpenRouterCredits \
+  -project AgyCredits.xcodeproj \
+  -scheme AgyCredits \
   -destination 'platform=macOS' \
   -derivedDataPath "$DERIVED_DATA" \
   CODE_SIGNING_ALLOWED=NO \

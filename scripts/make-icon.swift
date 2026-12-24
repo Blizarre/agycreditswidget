@@ -2,7 +2,7 @@
 import AppKit
 import Foundation
 
-let defaultOutput = "OpenRouterCredits/Resources/Assets.xcassets/AppIcon.appiconset"
+let defaultOutput = "AgyCredits/Resources/Assets.xcassets/AppIcon.appiconset"
 let outputPath = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : defaultOutput
 let outputDirectory = URL(fileURLWithPath: outputPath)
 
@@ -132,13 +132,13 @@ func makeIcon(pixels: Int) -> Data {
         yRadius: size * 0.012
     ).fill()
 
-    let dollar = "$" as NSString
+    let percent = "%" as NSString
     let attributes: [NSAttributedString.Key: Any] = [
-        .font: NSFont.systemFont(ofSize: size * 0.15, weight: .bold),
+        .font: NSFont.systemFont(ofSize: size * 0.14, weight: .bold),
         .foregroundColor: NSColor(calibratedRed: 0.09, green: 0.28, blue: 0.62, alpha: 1),
     ]
-    let textSize = dollar.size(withAttributes: attributes)
-    dollar.draw(
+    let textSize = percent.size(withAttributes: attributes)
+    percent.draw(
         at: NSPoint(
             x: cardRect.maxX - textSize.width - size * 0.055,
             y: cardRect.minY + size * 0.035
