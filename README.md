@@ -4,6 +4,8 @@ A small macOS menu bar app that shows your remaining Google Antigravity (`agy`)
 quota. It refreshes in the background by running `agy usage --json` and warns
 you when your remaining quota drops below a threshold you choose.
 
+![Agy Credits screenshot](screenshot.jpg)
+
 Adapted from [openroutercredits](https://github.com/Blizarre/openroutercredits).
 
 ## Features
