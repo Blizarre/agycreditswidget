@@ -72,6 +72,60 @@ final class QuotaSnapshotTests: XCTestCase {
         XCTAssertEqual(snapshot.menuBarText(forGroup: "Unknown Group"), "82% / 35%")
     }
 
+    func testDefaultGroupMatchesGeminiGroupCaseInsensitively() {
+        let snapshot = QuotaSnapshot(
+            description: nil,
+            groups: [
+                QuotaGroup(
+                    name: "Claude and GPT models",
+                    description: nil,
+                    buckets: [
+                        QuotaBucket(
+                            id: "3p-weekly",
+                            name: "Weekly Limit Remaining",
+                            window: "weekly",
+                            remainingFraction: 0.20,
+                            resetTime: nil,
+                            description: nil
+                        ),
+                        QuotaBucket(
+                            id: "3p-5h",
+                            name: "Five Hour Limit Remaining",
+                            window: "5h",
+                            remainingFraction: 0.90,
+                            resetTime: nil,
+                            description: nil
+                        ),
+                    ]
+                ),
+                QuotaGroup(
+                    name: "Gemini",
+                    description: nil,
+                    buckets: [
+                        QuotaBucket(
+                            id: "gemini-weekly",
+                            name: "Weekly Limit Remaining",
+                            window: "weekly",
+                            remainingFraction: 0.81,
+                            resetTime: nil,
+                            description: nil
+                        ),
+                        QuotaBucket(
+                            id: "gemini-5h",
+                            name: "Five Hour Limit Remaining",
+                            window: "5h",
+                            remainingFraction: 0.52,
+                            resetTime: nil,
+                            description: nil
+                        ),
+                    ]
+                ),
+            ]
+        )
+
+        XCTAssertEqual(snapshot.menuBarText(forGroup: AppSettings.defaultMenuBarGroup), "52% / 81%")
+    }
+
     func testLowestBucketReturnsMinimumRemainingFraction() {
         let snapshot = sampleSnapshot()
 

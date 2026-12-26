@@ -70,9 +70,16 @@ struct QuotaSnapshot: Equatable, Sendable {
     func scopedGroups(for groupName: String?) -> [QuotaGroup] {
         if let groupName,
            !groupName.isEmpty,
-           groupName != AppSettings.lowestGroupID,
-           let match = groups.first(where: { $0.name == groupName }) {
-            return [match]
+           groupName != AppSettings.lowestGroupID {
+            if let match = groups.first(where: { $0.name == groupName }) {
+                return [match]
+            }
+            if groupName == AppSettings.defaultMenuBarGroup,
+               let geminiMatch = groups.first(where: {
+                   $0.name.localizedCaseInsensitiveContains("gemini")
+               }) {
+                return [geminiMatch]
+            }
         }
         return groups
     }

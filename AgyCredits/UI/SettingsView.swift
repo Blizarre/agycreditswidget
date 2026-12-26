@@ -11,7 +11,7 @@ struct SettingsView: View {
     @State private var settingsApplyTask: Task<Void, Never>?
 
     @AppStorage(AppSettings.cliPathKey) private var cliPath = ""
-    @AppStorage(AppSettings.menuBarGroupKey) private var menuBarGroup = AppSettings.lowestGroupID
+    @AppStorage(AppSettings.menuBarGroupKey) private var menuBarGroup = AppSettings.defaultMenuBarGroup
     @AppStorage(AppSettings.lowQuotaThresholdKey) private var lowQuotaThreshold = AppSettings.defaultLowQuotaThreshold
     @AppStorage(AppSettings.slowRefreshIntervalKey)
     private var slowRefreshSeconds = AppSettings.defaultSlowRefreshInterval

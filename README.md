@@ -11,8 +11,8 @@ Adapted from [openroutercredits](https://github.com/Blizarre/openroutercredits).
 ## Features
 
 - Menu bar displays `sparkles` and both the 5-hour and weekly remaining quota
-  percentages (for example `82% / 35%`, showing the lowest across groups by
-  default or a specific model group)
+  percentages (for example `82% / 35%`, showing Gemini Models by default, or
+  another group / lowest across groups in Settings)
 - Popover with large percentage, per-group breakdown (Gemini Models, Claude and
   GPT models) with weekly and 5-hour progress bars and reset countdowns,
   last-updated time, stale/error state, refresh, Antigravity link, Settings,
@@ -71,9 +71,9 @@ CODESIGN_IDENTITY="My Self Signed Cert" make release
 3. Open the popover to see all model groups, weekly/5-hour remaining bars, and
    reset countdowns.
 4. Open **Settings…** to optionally override the `agy` CLI path, choose which
-   bucket appears in the menu bar, adjust the low-quota threshold (default
-   `20%`), tune the slow and fast refresh intervals, or enable **Launch at
-   login**.
+   model group appears in the menu bar (defaults to **Gemini Models**), adjust
+   the low-quota threshold (default `20%`), tune the slow and fast refresh
+   intervals, or enable **Launch at login**.
 
 ## How it works
 

@@ -110,6 +110,71 @@ final class CreditsStoreTests: XCTestCase {
         XCTAssertNil(store.error)
     }
 
+    func testDefaultMenuBarGroupShowsGeminiOnlyEvenWhenOtherGroupIsLower() async {
+        let snapshot = QuotaSnapshot(
+            description: nil,
+            groups: [
+                QuotaGroup(
+                    name: "Gemini Models",
+                    description: nil,
+                    buckets: [
+                        QuotaBucket(
+                            id: "gemini-weekly",
+                            name: "Weekly Limit Remaining",
+                            window: "weekly",
+                            remainingFraction: 0.81,
+                            resetTime: nil,
+                            description: nil
+                        ),
+                        QuotaBucket(
+                            id: "gemini-5h",
+                            name: "Five Hour Limit Remaining",
+                            window: "5h",
+                            remainingFraction: 0.52,
+                            resetTime: nil,
+                            description: nil
+                        ),
+                    ]
+                ),
+                QuotaGroup(
+                    name: "Claude and GPT models",
+                    description: nil,
+                    buckets: [
+                        QuotaBucket(
+                            id: "3p-weekly",
+                            name: "Weekly Limit Remaining",
+                            window: "weekly",
+                            remainingFraction: 0.50,
+                            resetTime: nil,
+                            description: nil
+                        ),
+                        QuotaBucket(
+                            id: "3p-5h",
+                            name: "Five Hour Limit Remaining",
+                            window: "5h",
+                            remainingFraction: 1.0,
+                            resetTime: nil,
+                            description: nil
+                        ),
+                    ]
+                ),
+            ]
+        )
+        let defaults = makeTestDefaults()
+        let client = MockClient(result: .success(snapshot))
+        let store = CreditsStore(
+            client: client,
+            userDefaults: defaults,
+            notificationService: MockNotifier()
+        )
+
+        await store.refresh()
+
+        XCTAssertEqual(store.menuBarGroup, AppSettings.defaultMenuBarGroup)
+        XCTAssertEqual(store.menuBarText, "52% / 81%")
+        XCTAssertEqual(store.primaryRemainingPercent, 52)
+    }
+
     func testStaleAfterTwoRefreshIntervals() async {
         let clock = TestClock()
         let client = MockClient(result: .success(makeSnapshot(fraction: 0.8)))
